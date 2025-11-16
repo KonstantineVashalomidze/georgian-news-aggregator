@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Home - Smart Feed</title>
+
+    <!-- Google AdSense Script -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXX"
+            crossorigin="anonymous"></script>
+</head>
+
+<body>
+<!-- ============================================
+     MAIN CONTENT SECTION
+     ============================================ -->
+<div layout:fragment="content">
+    <div class="container">
+
+        <!-- ==================== HEADER ==================== -->
+        <div class="text-center mb-5">
+            <p class="text-muted">
+                ხედავთ <span class="fw-bold" id="displayedCount">0</span> -ს
+                <span class="fw-bold" th:text="${totalArticles}">0</span> არტიკლიდან
+            </p>
+        </div>
+
+        <!-- ==================== AD SPACE (TOP) ==================== -->
+        <div class="text-center mb-4">
+            <!-- Display Ad Unit -->
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="ca-pub-XXXXXXXXXX"
+                 data-ad-slot="1234567890"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+            <script>
+                (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+        </div>
+
+        <!-- ==================== ARTICLES GRID ==================== -->
+        <div id="articlesContainer" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <!-- Articles dynamically loaded via JavaScript -->
+        </div>
+
+        <!-- ==================== LOAD MORE BUTTON ==================== -->
+        <div th:if="${articles != null && !articles.isEmpty()}" class="text-center mt-4">
+            <button id="loadMoreBtn" class="btn btn-primary btn-lg">
+                <i class="bi bi-arrow-down-circle"></i> Load More Articles
+            </button>
+        </div>
+
+        <!-- ==================== AD SPACE (BOTTOM) ==================== -->
+        <div class="text-center my-4">
+            <!-- Display Ad Unit -->
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="ca-pub-XXXXXXXXXX"
+                 data-ad-slot="0987654321"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+            <script>
+                (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+        </div>
+
+        <!-- ==================== NO RESULTS MESSAGE ==================== -->
+        <div th:if="${articles == null || articles.isEmpty()}"
+             class="alert alert-info text-center">
+            <i class="bi bi-info-circle fs-1"></i>
+            <h4 class="mt-3">No articles found</h4>
+            <p class="mb-0">Check back later for new content</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- ============================================
+     ARTICLE CARD TEMPLATE (Hidden)
+     Used by JavaScript to create article cards
+     ============================================ -->
+<template id="articleTemplate">
+    <div class="col">
+        <div class="card h-100 shadow-sm hover-card">
+
+            <!-- Article Image -->
+            <img class="card-img-top article-image"
+                 style="height: 200px; object-fit: cover;"
+                 alt="Article image">
+
+            <!-- Card Body -->
+            <div class="card-body d-flex flex-column">
+
+                <!-- Category Badge -->
+                <div class="mb-2 category-container">
+                    <span class="badge bg-primary article-category"></span>
+                </div>
+
+                <!-- Article Title (Link) -->
+                <h5 class="card-title">
+                    <a class="text-decoration-none text-dark article-link" href="#"></a>
+                </h5>
+
+                <!-- Article Description -->
+                <p class="card-text text-muted small flex-grow-1 article-description"></p>
+
+                <!-- Footer: Source & Date -->
+                <div class="mt-auto">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted article-source"></small>
+                        <small class="text-muted article-date"></small>
+                    </div>
+                    <hr>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- ============================================
+     JAVASCRIPT SECTION
+     Handles dynamic article loading
+     ============================================ -->
+<th:block layout:fragment="scripts">
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+
+        // ==================== CONFIGURATION ====================
+        const allArticles = /*[[${articles}]]*/ [];
+        const articlesPerPage = 12;
+        let displayedCount = 0;
+
+        // ==================== ARTICLE CARD CREATION ====================
+        /**
+         * Creates an article card element from article data
+         * @param {Object} article - Article data object
+         * @returns {DocumentFragment|null} - Cloned template with article data
+         */
+        function createArticleCard(article) {
+            const template = document.getElementById('articleTemplate');
+            if (!template) {
+                console.error('Article template not found');
+                return null;
+            }
+
+            const clone = template.content.cloneNode(true);
+
+            // --- IMAGE HANDLING ---
+            const img = clone.querySelector('.article-image');
+            if (article.imageUrl) {
+                img.src = article.imageUrl;
+                img.alt = article.title;
+            } else {
+                // Create placeholder if no image
+                const placeholder = document.createElement('div');
+                placeholder.className = 'card-img-top bg-secondary d-flex align-items-center justify-content-center text-white';
+                placeholder.style.height = '200px';
+                placeholder.innerHTML = '<i class="bi bi-newspaper" style="font-size: 3rem;"></i>';
+                img.replaceWith(placeholder);
+            }
+
+            // --- CATEGORY HANDLING ---
+            const categoryContainer = clone.querySelector('.category-container');
+            const categoryBadge = clone.querySelector('.article-category');
+            if (article.category) {
+                categoryBadge.textContent = article.category;
+            } else {
+                categoryContainer.remove();
+            }
+
+            // --- TITLE & LINK ---
+            const titleLink = clone.querySelector('.article-link');
+            titleLink.textContent = article.title;
+            titleLink.href = `/article?url=${encodeURIComponent(article.url)}`;
+
+            // --- DESCRIPTION ---
+            const description = clone.querySelector('.article-description');
+            description.textContent = article.description || 'No description available';
+
+            // --- SOURCE & DATE ---
+            const source = clone.querySelector('.article-source');
+            source.textContent = article.source || 'Unknown';
+
+            const date = clone.querySelector('.article-date');
+            date.textContent = article.publishedAt || '';
+
+            return clone;
+        }
+
+        // ==================== ARTICLE LOADING ====================
+        /**
+         * Loads a batch of articles into the container
+         * @param {number} count - Number of articles to load
+         */
+        function loadArticles(count) {
+            const container = document.getElementById('articlesContainer');
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            const displayedCountEl = document.getElementById('displayedCount');
+
+            if (!container) {
+                console.error('Articles container not found');
+                return;
+            }
+
+            // Calculate end index
+            const endIndex = Math.min(displayedCount + count, allArticles.length);
+
+            // Create and append article cards
+            for (let i = displayedCount; i < endIndex; i++) {
+                const article = allArticles[i];
+                const card = createArticleCard(article);
+                if (card) {
+                    container.appendChild(card);
+                }
+            }
+
+            // Update displayed count
+            displayedCount = endIndex;
+            if (displayedCountEl) {
+                displayedCountEl.textContent = displayedCount;
+            }
+
+            // Hide "Load More" button if all articles displayed
+            if (displayedCount >= allArticles.length && loadMoreBtn) {
+                loadMoreBtn.style.display = 'none';
+            }
+        }
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Initializing with', allArticles.length, 'articles');
+
+            // Load initial batch of articles
+            if (allArticles.length > 0) {
+                loadArticles(articlesPerPage);
+            }
+
+            // Setup "Load More" button
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            if (loadMoreBtn) {
+                loadMoreBtn.addEventListener('click', function() {
+                    loadMoreBtn.disabled = true;
+                    loadArticles(articlesPerPage);
+                    loadMoreBtn.disabled = false;
+                });
+            }
+        });
+
+        /*]]>*/
+    </script>
+</th:block>
+
+</body>
+</html>

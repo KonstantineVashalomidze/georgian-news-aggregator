@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${article.title}">Article</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="container">
+        <!-- Back Button -->
+        <div class="mb-3">
+            <a href="javascript:history.back()" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <!-- Article Content -->
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <article class="card shadow-sm">
+                    <!-- Featured Image with AdSense -->
+                    <div th:if="${article.imageUrl != null}" class="row g-0">
+                        <div class="col-md-8">
+                            <img th:src="${article.imageUrl}"
+                                 class="img-fluid w-100"
+                                 th:alt="${article.title}"
+                                 style="max-height: 500px; object-fit: cover;">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-center justify-content-center p-3 bg-light">
+                            <!-- AdSense Block -->
+                            <div class="adsense-container text-center">
+                                <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXX"
+                                        crossorigin="anonymous"></script>
+                                <!-- Article Image Ad -->
+                                <ins class="adsbygoogle"
+                                     style="display:block"
+                                     data-ad-client="ca-pub-XXXXXXXXXX"
+                                     data-ad-slot="YYYYYYYYYY"
+                                     data-ad-format="auto"
+                                     data-full-width-responsive="true"></ins>
+                                <script>
+                                    (adsbygoogle = window.adsbygoogle || []).push({});
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <!-- Category Badge -->
+                        <div class="mb-3">
+                                <span th:if="${article.category != null}"
+                                      class="badge bg-primary"
+                                      th:text="${article.category}">Category</span>
+                        </div>
+
+                        <!-- Title -->
+                        <h1 class="card-title mb-3" th:text="${article.title}">Article Title</h1>
+
+                        <!-- Meta Information -->
+                        <div class="d-flex flex-wrap gap-3 mb-4 text-muted">
+                            <div th:if="${article.author != null}">
+                                <i class="bi bi-person"></i>
+                                <span th:text="${article.author}">Author</span>
+                            </div>
+                            <div th:if="${article.source != null}">
+                                <i class="bi bi-building"></i>
+                                <span th:text="${article.source}">Source</span>
+                            </div>
+                            <div th:if="${article.publishedAt != null}">
+                                <i class="bi bi-calendar"></i>
+                                <span th:text="${article.publishedAt}">Date</span>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- Description -->
+                        <div th:if="${article.description != null}" class="lead mb-4" th:text="${article.description}">
+                            Article description
+                        </div>
+
+                        <!-- Content -->
+                        <div th:if="${article.content != null}" class="article-content mb-4">
+                            <p th:text="${article.content}">Article content</p>
+                        </div>
+
+                        <!-- Read Original Button -->
+                        <div class="d-grid gap-2 mt-4">
+                            <a th:href="${article.url}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn btn-primary btn-lg">
+                                <i class="bi bi-box-arrow-up-right"></i> წყარო
+                            </a>
+                        </div>
+
+                        <!-- Share Buttons -->
+                        <div class="mt-4 text-center">
+                            <p class="text-muted mb-2">გააზიარე არტიკლი:</p>
+                            <div class="btn-group" role="group">
+                                <a th:href="@{https://twitter.com/intent/tweet(url=${article.url}, text=${article.title})}"
+                                   target="_blank"
+                                   class="btn btn-outline-info">
+                                    <i class="bi bi-twitter"></i> Twitter
+                                </a>
+                                <br>
+                                <a th:href="@{https://www.facebook.com/sharer/sharer.php(u=${article.url})}"
+                                   target="_blank"
+                                   class="btn btn-outline-primary">
+                                    <i class="bi bi-facebook"></i> Facebook
+                                </a>
+                                <br>
+                                <a th:href="@{https://www.linkedin.com/sharing/share-offsite/(url=${article.url})}"
+                                   target="_blank"
+                                   class="btn btn-outline-primary">
+                                    <i class="bi bi-linkedin"></i> LinkedIn
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Related Articles -->
+                <div th:if="${relatedArticles != null && !relatedArticles.isEmpty()}" class="mt-5">
+                    <h3 class="mb-4">მსგავსი არტიკლები</h3>
+                    <div class="row row-cols-1 row-cols-md-2 g-4">
+                        <div th:each="related : ${relatedArticles}" class="col">
+                            <div class="card h-100 shadow-sm">
+                                <img th:if="${related.imageUrl != null}"
+                                     th:src="${related.imageUrl}"
+                                     class="card-img-top"
+                                     th:alt="${related.title}"
+                                     style="height: 150px; object-fit: cover;">
+                                <div th:if="${related.imageUrl == null}"
+                                     class="card-img-top bg-secondary d-flex align-items-center justify-content-center text-white"
+                                     style="height: 150px;">
+                                    <i class="bi bi-newspaper" style="font-size: 2rem;"></i>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-2">
+                                            <span th:if="${related.category != null}"
+                                                  class="badge bg-primary"
+                                                  th:text="${related.category}">Category</span>
+                                    </div>
+                                    <h5 class="card-title">
+                                        <a th:href="@{/article(url=${related.url})}"
+                                           class="text-decoration-none text-dark"
+                                           th:text="${related.title}">Title</a>
+                                    </h5>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <small class="text-muted" th:text="${related.source}">Source</small>
+                                        <small class="text-muted" th:text="${related.publishedAt}">Date</small>
+                                    </div>
+                                    <hr>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
